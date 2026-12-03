@@ -6,13 +6,13 @@ Auteur : Moneam Wannessi, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-07)
+## État actuel (tag lab-08)
 
-- API JSON en lecture seule, installée avec `php artisan install:api`; Sanctum est installé pour les jetons de la session 14.
-- `GET /api/posts` renvoie les articles publiés avec pagination réglable (`per_page` de 1 à 50, 5 par défaut), auteur et catégorie.
-- `GET /api/posts/{post}` renvoie un article publié; un brouillon répond 403 et un identifiant inconnu 404, en JSON.
-- `PostResource` et `CategoryResource` contrôlent les champs exposés : noms d'auteur et de tags, dates ISO 8601, sans e-mail ni rôle.
-- `per_page` est validé et les erreurs sont renvoyées en JSON français.
+- `GET /api/categories` et `GET /api/categories/{category}`, avec le nombre d'articles publiés de chaque catégorie.
+- `GET /api/posts?category=<slug>&tag=<slug>` : filtres par catégorie et par tag, comparaison exacte, slug inconnu refusé (422).
+- `POST /api/login` renvoie un jeton Sanctum ; `POST /api/logout` le révoque.
+- `POST`, `PUT/PATCH` et `DELETE /api/posts` protégés par `auth:sanctum`, avec les mêmes Form Requests et la même `PostPolicy` que le site (401, 403 et 422 en JSON).
+- Tests Pest `ApiReadTest` et `ApiWriteTest`.
 
 ## Données de démonstration
 
@@ -58,6 +58,13 @@ Après un clone, reconstruire la base avec `php artisan migrate:fresh --seed`. C
 | GET | `/mes-articles` | `posts.mine` | `PostController@myPosts` |
 | GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` |
 | GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
+| GET | `/api/categories` | `api.categories.index` | `Api\CategoryController@index` |
+| GET | `/api/categories/{category}` | `api.categories.show` | `Api\CategoryController@show` |
+| POST | `/api/login` | `api.login` | `Api\AuthController@login` |
+| POST | `/api/logout` | `api.logout` | `Api\AuthController@logout` |
+| POST | `/api/posts` | `api.posts.store` | `Api\PostController@store` |
+| PUT/PATCH | `/api/posts/{post}` | `api.posts.update` | `Api\PostController@update` |
+| DELETE | `/api/posts/{post}` | `api.posts.destroy` | `Api\PostController@destroy` |
 
 ### Session 11 — Authentification et autorisation
 
@@ -176,6 +183,12 @@ Back-office des catégories et des tags, messages de validation en français, pa
 ![Réponse JSON paginée de GET /api/posts?per_page=2 dans le navigateur](screenshots/s13-api-liste.png)
 
 ![Erreur 422 JSON de GET /api/posts?per_page=500 dans le navigateur](screenshots/s13-api-422.png)
+
+### Session 14
+
+![Réponse JSON 201 de POST /api/posts avec un jeton Bearer, dans le client API](screenshots/s14-api-201.png)
+
+![Réponse JSON 403 lors de la modification de l'article d'un autre auteur](screenshots/s14-api-403.png)
 
 ## Comparaison avec le starter kit Livewire
 
