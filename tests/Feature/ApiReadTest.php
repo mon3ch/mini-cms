@@ -46,6 +46,7 @@ it('filters posts by tag slug', function () {
     $this->getJson('/api/posts?tag='.$tag->slug)
         ->assertOk()
         ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matchingPost->id)
         ->assertJsonPath('data.0.tags', [$tag->name]);
 });
 
@@ -76,6 +77,39 @@ it('lists categories with their published post count and returns JSON for missin
         ->assertJsonPath('data.posts_count', 2);
 
     $this->getJson('/api/categories/999999')
+        ->assertNotFound()
+        ->assertJsonStructure(['message']);
+});
+
+it('lists tags with their published post count and resource shape', function () {
+    $tag = Tag::factory()->create();
+    $publishedPost = Post::factory()->published()->count(2)->create();
+    $draftPost = Post::factory()->create();
+
+    $publishedPost->each(fn (Post $post) => $post->tags()->attach($tag));
+    $draftPost->tags()->attach($tag);
+
+    $this->getJson('/api/tags')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonStructure(['data' => ['*' => ['id', 'name', 'slug', 'posts_count']]])
+        ->assertJsonPath('data.0.slug', $tag->slug)
+        ->assertJsonPath('data.0.posts_count', 2);
+});
+
+it('shows a tag with its published post count', function () {
+    $tag = Tag::factory()->create();
+    $post = Post::factory()->published()->create();
+    $post->tags()->attach($tag);
+
+    $this->getJson('/api/tags/'.$tag->id)
+        ->assertOk()
+        ->assertJsonPath('data.slug', $tag->slug)
+        ->assertJsonPath('data.posts_count', 1);
+});
+
+it('returns a JSON 404 for an unknown tag', function () {
+    $this->getJson('/api/tags/999999')
         ->assertNotFound()
         ->assertJsonStructure(['message']);
 });
