@@ -23,7 +23,15 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        User::factory(2)->create();
+        User::factory()->create([
+            'name' => 'Auteur de test',
+            'email' => 'author@example.com',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Deuxième auteur',
+            'email' => 'author2@example.com',
+        ]);
 
         $this->call([
             CategorySeeder::class,
