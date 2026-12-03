@@ -6,14 +6,14 @@ Auteur : Moneam Wannessi, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-06)
+## État actuel (tag lab-06b)
 
-- Comptes, inscription, connexion et déconnexion avec sessions sécurisées.
-- Colonne `role` (`author` par défaut, `admin`) sur les utilisateurs.
-- Écritures et back-office réservés aux utilisateurs connectés (middleware `auth`) ; chaque nouvel article est attaché à son auteur.
-- Gate `manage-categories` : seuls les administrateurs gèrent les catégories.
-- `PostPolicy` : un auteur modifie ses articles, un administrateur tous les articles.
-- Tests Pest : `PostPagesTest`, `PostWriteTest`, `PostRelationsTest`, `PostTaxonomyTest`, `PostFeedbackTest`, `CategoryAdminTest`, `TagAdminTest`, `ErrorPagesTest`, `AuthTest` et `AuthorizationTest`.
+- Middleware `admin` (`App\Http\Middleware\EnsureUserIsAdmin`) sur toute la zone `/admin`.
+- Gates `manage-categories` et `manage-tags`, vérifiés dans les contrôleurs, les Form Requests et le menu.
+- `PostPolicy` et le scope `visibleTo` protègent les brouillons : seuls leur auteur et les administrateurs peuvent les consulter.
+- Tests d'autorisation : `AdminAccessTest`, `PostVisibilityTest` et `UserRoleTest`, en plus des tests des sessions précédentes.
+- Défi : les administrateurs gèrent les rôles depuis `/admin/utilisateurs`; `Gate::before` centralise leurs autorisations sans contourner l'interdiction de changer son propre rôle.
+- La section ci-dessous compare l'authentification manuelle au starter kit Livewire.
 
 ## Données de démonstration
 
@@ -49,11 +49,18 @@ Après un clone, reconstruire la base avec `php artisan migrate:fresh --seed`. C
 | GET | `/admin/tags/{tag}/edit` | `admin.tags.edit` | `TagController@edit` |
 | PUT | `/admin/tags/{tag}` | `admin.tags.update` | `TagController@update` |
 | DELETE | `/admin/tags/{tag}` | `admin.tags.destroy` | `TagController@destroy` |
+| GET | `/admin/utilisateurs` | `admin.users.index` | `UserRoleController@index` |
+| PATCH | `/admin/utilisateurs/{user}/role` | `admin.users.role` | `UserRoleController@update` |
 | GET | `/inscription` | `register` | `Auth\RegisterController@create` |
 | POST | `/inscription` | `register.store` | `Auth\RegisterController@store` |
 | GET | `/connexion` | `login` | `Auth\LoginController@create` |
 | POST | `/connexion` | `login.store` | `Auth\LoginController@store` |
 | POST | `/deconnexion` | `logout` | `Auth\LoginController@destroy` |
+| GET | `/mes-articles` | `posts.mine` | `PostController@myPosts` |
+
+### Session 11 — Authentification et autorisation
+
+Inscription et connexion manuelles, sessions régénérées, rôles auteur/administrateur, autorisations des articles et accès au back-office. Le défi ajoute « Mes articles » (y compris les brouillons de l'auteur connecté) et l'option « Se souvenir de moi » à la connexion.
 
 ## Prérequis
 
@@ -156,3 +163,26 @@ Ouvrir ensuite http://localhost:8000 (adresse de l'application, différente de l
 ### Session 10
 
 Back-office des catégories et des tags, messages de validation en français, pages 404 et 503 dans le layout du site.
+
+### Session 12
+
+![Page 403 « Réservé aux administrateurs. » pour un compte auteur sur /admin/tags](screenshots/s12-admin-interdit.png)
+
+![Barre de navigation d'un compte auteur, sans les liens Catégories et Tags](screenshots/s12-menu-auteur.png)
+
+## Comparaison avec le starter kit Livewire
+
+| Critère | Mini-CMS (authentification manuelle) | Starter kit Livewire |
+|---|---|---|
+| Routes d'authentification | Déclarées dans `routes/web.php` et traitées par les contrôleurs du projet | Routes Fortify enregistrées par le paquet, absentes de `routes/web.php` |
+| Inscription | `RegisterController`, `RegisterRequest` et vue Blade dédiés | Action `CreateNewUser` de Fortify et page Livewire |
+| Connexion | `LoginController` utilise `Auth::attempt`, puis régénère la session | Fortify fournit le traitement; formulaire Livewire dans `resources/views/pages/auth/login.blade.php` |
+| Déconnexion | Le contrôleur appelle `logout`, `invalidate` et `regenerateToken` | Action Livewire de déconnexion et route fournie par Fortify |
+| Limitation des tentatives | Non implémentée | Cinq tentatives par minute par adresse e-mail et adresse IP |
+| Mot de passe oublié | Non implémenté | Flux de réinitialisation fourni par Fortify et ses écrans |
+| Vérification de l'e-mail | Non implémentée | Fonctionnalité activable; le tableau de bord peut exiger une adresse vérifiée |
+| Double authentification | Non implémentée | Fonctionnalité activable dans Fortify |
+| Rôles et autorisations | Rôles, Gates, `PostPolicy` et middleware `admin` écrits dans Mini-CMS | À écrire pour les besoins de l'application |
+| Tests | Tests Pest dédiés aux pages, à l'authentification et aux autorisations | Tests fournis pour l'authentification, les réglages et le tableau de bord |
+
+Dans un vrai projet, je garderais du starter kit son flux de réinitialisation de mot de passe, sa vérification d'adresse et sa limitation des tentatives. Je conserverais des Gates et Policies propres au projet pour décider qui peut voir ou modifier chaque donnée.
