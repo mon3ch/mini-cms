@@ -6,14 +6,13 @@ Auteur : Moneam Wannessi, groupe MDW32.
 
 Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
 
-## État actuel (tag lab-06b)
+## État actuel (tag lab-07)
 
-- Middleware `admin` (`App\Http\Middleware\EnsureUserIsAdmin`) sur toute la zone `/admin`.
-- Gates `manage-categories` et `manage-tags`, vérifiés dans les contrôleurs, les Form Requests et le menu.
-- `PostPolicy` et le scope `visibleTo` protègent les brouillons : seuls leur auteur et les administrateurs peuvent les consulter.
-- Tests d'autorisation : `AdminAccessTest`, `PostVisibilityTest` et `UserRoleTest`, en plus des tests des sessions précédentes.
-- Défi : les administrateurs gèrent les rôles depuis `/admin/utilisateurs`; `Gate::before` centralise leurs autorisations sans contourner l'interdiction de changer son propre rôle.
-- La section ci-dessous compare l'authentification manuelle au starter kit Livewire.
+- API JSON en lecture seule, installée avec `php artisan install:api`; Sanctum est installé pour les jetons de la session 14.
+- `GET /api/posts` renvoie les articles publiés avec pagination réglable (`per_page` de 1 à 50, 5 par défaut), auteur et catégorie.
+- `GET /api/posts/{post}` renvoie un article publié; un brouillon répond 403 et un identifiant inconnu 404, en JSON.
+- `PostResource` et `CategoryResource` contrôlent les champs exposés : noms d'auteur et de tags, dates ISO 8601, sans e-mail ni rôle.
+- `per_page` est validé et les erreurs sont renvoyées en JSON français.
 
 ## Données de démonstration
 
@@ -57,6 +56,8 @@ Après un clone, reconstruire la base avec `php artisan migrate:fresh --seed`. C
 | POST | `/connexion` | `login.store` | `Auth\LoginController@store` |
 | POST | `/deconnexion` | `logout` | `Auth\LoginController@destroy` |
 | GET | `/mes-articles` | `posts.mine` | `PostController@myPosts` |
+| GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` |
+| GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
 
 ### Session 11 — Authentification et autorisation
 
@@ -169,6 +170,12 @@ Back-office des catégories et des tags, messages de validation en français, pa
 ![Page 403 « Réservé aux administrateurs. » pour un compte auteur sur /admin/tags](screenshots/s12-admin-interdit.png)
 
 ![Barre de navigation d'un compte auteur, sans les liens Catégories et Tags](screenshots/s12-menu-auteur.png)
+
+### Session 13
+
+![Réponse JSON paginée de GET /api/posts?per_page=2 dans le navigateur](screenshots/s13-api-liste.png)
+
+![Erreur 422 JSON de GET /api/posts?per_page=500 dans le navigateur](screenshots/s13-api-422.png)
 
 ## Comparaison avec le starter kit Livewire
 
