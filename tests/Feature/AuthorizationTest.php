@@ -22,6 +22,31 @@ it('redirects a guest to the login page', function () {
     $this->get(route('posts.edit', $post))->assertRedirect(route('login'));
 });
 
+it('redirects a guest away from their articles', function () {
+    $this->get(route('posts.mine'))->assertRedirect(route('login'));
+});
+
+it('shows only the signed-in user articles on their articles page', function () {
+    $author = User::factory()->create();
+    $ownPost = Post::factory()->create([
+        'user_id' => $author->id,
+        'title' => 'Mon article privé',
+        'is_published' => false,
+        'published_at' => null,
+    ]);
+    Post::factory()->create([
+        'user_id' => User::factory()->create()->id,
+        'title' => 'Article d’un autre auteur',
+    ]);
+
+    $this->actingAs($author)
+        ->get(route('posts.mine'))
+        ->assertOk()
+        ->assertSee('Mes articles')
+        ->assertSee($ownPost->title)
+        ->assertDontSee('Article d’un autre auteur');
+});
+
 it('records the logged-in user as the author', function () {
     $author = User::factory()->create();
     $this->actingAs($author)

@@ -90,7 +90,8 @@ it('shows excerpts on cards and falls back to the body', function () {
         'title' => 'Article sans extrait',
         'slug' => 'article-sans-extrait',
         'body' => $fallbackBody,
-        'is_published' => false,
+        'is_published' => true,
+        'published_at' => now(),
     ]);
 
     $this->get(route('posts.show', $withExcerpt))
