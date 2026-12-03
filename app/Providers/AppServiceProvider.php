@@ -24,5 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! app()->isProduction());
         Gate::define('manage-categories', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-tags', fn (User $user) => $user->isAdmin());
+        Gate::before(fn (?User $user, string $ability): ?bool => $user?->isAdmin() && $ability !== 'changeRole' ? true : null);
     }
 }

@@ -13,6 +13,10 @@
             <input type="password" id="password" name="password" autocomplete="current-password" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
             @error('password')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
+        <label for="remember" class="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" id="remember" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 text-indigo-600">
+            Se souvenir de moi
+        </label>
         <button type="submit" class="rounded-md bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700">Se connecter</button>
         <p class="text-sm text-gray-600">
             Pas encore de compte ?
